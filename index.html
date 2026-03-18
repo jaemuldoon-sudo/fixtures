@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GAA Fixture Generator</title>
+<style>
+  :root {
+    --green-dark: #1B5E20;
+    --green-mid: #2E7D32;
+    --green-light: #E8F5E9;
+    --green-accent: #43A047;
+    --border: #D0D7DE;
+    --bg: #F6F8FA;
+    --card: #FFFFFF;
+    --text: #1C1C1E;
+    --muted: #6E7781;
+    --radius: 10px;
+    --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 4px 12px rgba(0,0,0,0.05);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  header {
+    background: var(--green-dark);
+    color: white;
+    padding: 1.25rem 2rem;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+  }
+
+  header .crest {
+    width: 42px; height: 42px;
+    background: white;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+  }
+
+  header h1 { font-size: 1.3rem; font-weight: 600; letter-spacing: -0.01em; }
+  header p  { font-size: 0.8rem; opacity: 0.75; margin-top: 2px; }
+
+  main { max-width: 860px; margin: 2rem auto; padding: 0 1.5rem 4rem; }
+
+  /* ── BACKEND URL banner ── */
+  .url-banner {
+    background: #FFF8E1;
+    border: 1px solid #FFD54F;
+    border-radius: var(--radius);
+    padding: .75rem 1rem;
+    margin-bottom: 1.5rem;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .url-banner label { font-weight: 600; white-space: nowrap; color: #5D4037; }
+  .url-banner input {
+    flex: 1;
+    border: 1px solid #FFD54F;
+    border-radius: 6px;
+    padding: 5px 10px;
+    font-size: 13px;
+    background: white;
+  }
+  .url-banner span { font-size: 11px; color: #8D6E63; white-space: nowrap; }
+
+  /* ── cards ── */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    margin-bottom: 1.25rem;
+    overflow: hidden;
+  }
+
+  .card-head {
+    background: var(--green-light);
+    border-bottom: 1px solid var(--border);
+    padding: .75rem 1.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .card-head h2 {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--green-dark);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .comp-colour-dot {
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  .card-body { padding: 1.25rem; }
+
+  /* ── form fields ── */
+  .field { margin-bottom: 1rem; }
+  .field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    margin-bottom: 5px;
+  }
+  .field input, .field select {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 14px;
+    background: white;
+    color: var(--text);
+    transition: border-color .15s;
+  }
+  .field input:focus, .field select:focus {
+    outline: none;
+    border-color: var(--green-accent);
+    box-shadow: 0 0 0 3px rgba(67,160,71,0.15);
+  }
+
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  /* ── teams grid ── */
+  .teams-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 4px;
+  }
+  .teams-grid input {
+    padding: 7px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 13px;
+    width: 100%;
+  }
+  .teams-grid input:focus {
+    outline: none;
+    border-color: var(--green-accent);
+    box-shadow: 0 0 0 3px rgba(67,160,71,0.15);
+  }
+
+  /* ── buttons ── */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: all .15s;
+  }
+  .btn-primary {
+    background: var(--green-dark);
+    color: white;
+  }
+  .btn-primary:hover { background: var(--green-mid); }
+
+  .btn-outline {
+    background: white;
+    color: var(--green-dark);
+    border-color: var(--green-dark);
+  }
+  .btn-outline:hover { background: var(--green-light); }
+
+  .btn-danger {
+    background: white;
+    color: #C62828;
+    border-color: #FFCDD2;
+    font-size: 12px;
+    padding: 5px 10px;
+  }
+  .btn-danger:hover { background: #FFEBEE; }
+
+  .btn-add {
+    background: var(--green-light);
+    color: var(--green-dark);
+    border-color: var(--border);
+    width: 100%;
+    justify-content: center;
+    margin-top: 1rem;
+    padding: 10px;
+  }
+  .btn-add:hover { background: #C8E6C9; }
+
+  /* ── generate bar ── */
+  .generate-bar {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    box-shadow: var(--shadow);
+    position: sticky;
+    bottom: 1.5rem;
+  }
+
+  .generate-bar .btn-generate {
+    background: var(--green-dark);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 12px 28px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: background .15s;
+  }
+  .generate-bar .btn-generate:hover { background: var(--green-mid); }
+  .generate-bar .btn-generate:disabled {
+    background: #A5D6A7;
+    cursor: not-allowed;
+  }
+
+  .generate-bar .hint {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  /* ── spinner ── */
+  .spinner {
+    width: 16px; height: 16px;
+    border: 2px solid rgba(255,255,255,0.4);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin .7s linear infinite;
+    display: none;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── status ── */
+  .status {
+    font-size: 13px;
+    padding: 8px 14px;
+    border-radius: 6px;
+    margin-top: .5rem;
+    display: none;
+  }
+  .status.error { background: #FFEBEE; color: #C62828; border: 1px solid #FFCDD2; display: block; }
+  .status.success { background: #E8F5E9; color: #1B5E20; border: 1px solid #A5D6A7; display: block; }
+
+  /* ── colour palette swatches ── */
+  .swatch { width: 20px; height: 20px; border-radius: 4px; border: 2px solid rgba(0,0,0,0.1); }
+
+  /* ── section label ── */
+  .section-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .07em;
+    color: var(--muted);
+    margin-bottom: .5rem;
+    margin-top: 1rem;
+  }
+
+  /* ── info note ── */
+  .info-note {
+    font-size: 12px;
+    color: var(--muted);
+    background: var(--bg);
+    border-radius: 6px;
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    margin-top: 8px;
+    line-height: 1.6;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="crest">&#9918;</div>
+  <div>
+    <h1>GAA Fixture Generator</h1>
+    <p>Build fixture calendars for multiple competitions</p>
+  </div>
+</header>
+
+<main>
+
+  <!-- Backend URL -->
+  <div class="url-banner">
+    <label>&#x1F517; Backend URL</label>
+    <input type="text" id="backend-url" placeholder="https://your-app.railway.app" value="">
+    <span>Your Railway deployment</span>
+  </div>
+
+  <!-- Competitions container -->
+  <div id="competitions-container"></div>
+
+  <!-- Add competition -->
+  <button class="btn btn-add" onclick="addCompetition()">
+    &#43; Add Competition
+  </button>
+
+  <!-- Generate bar -->
+  <div class="generate-bar" style="margin-top:1.5rem">
+    <button class="btn-generate" id="gen-btn" onclick="generate()">
+      <span id="gen-spinner" class="spinner"></span>
+      <span id="gen-label">&#x2B07; Download Excel</span>
+    </button>
+    <div class="hint">
+      Generates a colour-coded calendar spreadsheet<br>
+      with all competitions on one sheet, Jan–Jun.
+    </div>
+  </div>
+  <div id="status" class="status"></div>
+
+</main>
+
+<script>
+const COMP_COLOURS = [
+  { fill:"#43A047", label:"Green" },
+  { fill:"#1B5E20", label:"Dark Green" },
+  { fill:"#1565C0", label:"Blue" },
+  { fill:"#6A1B9A", label:"Purple" },
+  { fill:"#00838F", label:"Teal" },
+  { fill:"#E53935", label:"Red" },
+];
+
+let competitions = [];
+let compIdCounter = 0;
+
+function addCompetition(defaults = {}) {
+  const id = ++compIdCounter;
+  const idx = competitions.length;
+  const colour = COMP_COLOURS[idx % COMP_COLOURS.length];
+
+  const comp = {
+    id,
+    name: defaults.name || `Competition ${id}`,
+    startDate: defaults.startDate || "2026-02-22",
+    teams: defaults.teams || Array.from({length:6}, (_,i) => `Team ${i+1}`),
+    colour: colour.fill
+  };
+  competitions.push(comp);
+  renderAll();
+}
+
+function removeCompetition(id) {
+  competitions = competitions.filter(c => c.id !== id);
+  renderAll();
+}
+
+function renderAll() {
+  const container = document.getElementById("competitions-container");
+  container.innerHTML = "";
+  competitions.forEach((comp, idx) => {
+    container.appendChild(renderComp(comp, idx));
+  });
+}
+
+function renderComp(comp, idx) {
+  const colour = COMP_COLOURS[idx % COMP_COLOURS.length];
+  comp.colour = colour.fill;
+
+  const card = document.createElement("div");
+  card.className = "card";
+  card.id = `comp-${comp.id}`;
+
+  card.innerHTML = `
+    <div class="card-head">
+      <h2>
+        <span class="comp-colour-dot" style="background:${colour.fill}"></span>
+        <span contenteditable="true" spellcheck="false"
+          onblur="updateName(${comp.id}, this.innerText.trim())"
+          style="outline:none;cursor:text;border-bottom:1px dashed ${colour.fill}"
+        >${comp.name}</span>
+      </h2>
+      ${competitions.length > 1
+        ? `<button class="btn btn-danger" onclick="removeCompetition(${comp.id})">&#x2715; Remove</button>`
+        : ""}
+    </div>
+    <div class="card-body">
+      <div class="field-row">
+        <div class="field">
+          <label>Start Date</label>
+          <input type="date" value="${comp.startDate}"
+            onchange="updateField(${comp.id}, 'startDate', this.value)">
+        </div>
+        <div class="field">
+          <label>Number of Teams</label>
+          <select onchange="updateTeamCount(${comp.id}, parseInt(this.value))">
+            ${[4,6,8,10,12].map(n =>
+              `<option value="${n}" ${comp.teams.length === n ? "selected" : ""}>${n} teams</option>`
+            ).join("")}
+          </select>
+        </div>
+      </div>
+
+      <div class="section-label">Team Names</div>
+      <div class="teams-grid" id="teams-${comp.id}">
+        ${comp.teams.map((t, ti) => `
+          <input type="text" value="${t}"
+            onblur="updateTeamName(${comp.id}, ${ti}, this.value)"
+            placeholder="Team ${ti+1}">
+        `).join("")}
+      </div>
+
+      <div class="info-note">
+        &#x1F4C5; Fixtures run fortnightly on <strong>Wednesdays</strong> until 29 Mar 2026,
+        then fortnightly <strong>Sundays</strong> after the clocks go forward.
+        Round-robin group stage &rarr; top 4 &rarr; Semi-finals &rarr; Final.
+      </div>
+    </div>
+  `;
+  return card;
+}
+
+function updateName(id, val) {
+  const comp = competitions.find(c => c.id === id);
+  if (comp && val) comp.name = val;
+}
+
+function updateField(id, field, val) {
+  const comp = competitions.find(c => c.id === id);
+  if (comp) comp[field] = val;
+}
+
+function updateTeamCount(id, count) {
+  const comp = competitions.find(c => c.id === id);
+  if (!comp) return;
+  const cur = comp.teams;
+  if (count > cur.length) {
+    for (let i = cur.length; i < count; i++) cur.push(`Team ${i+1}`);
+  } else {
+    comp.teams = cur.slice(0, count);
+  }
+  renderAll();
+}
+
+function updateTeamName(id, ti, val) {
+  const comp = competitions.find(c => c.id === id);
+  if (comp && val) comp.teams[ti] = val;
+}
+
+async function generate() {
+  const backendUrl = document.getElementById("backend-url").value.trim().replace(/\/$/, "");
+  const status = document.getElementById("status");
+  status.className = "status";
+  status.textContent = "";
+
+  if (!backendUrl) {
+    status.className = "status error";
+    status.textContent = "Please enter your Railway backend URL above.";
+    return;
+  }
+
+  // Collect current team names from inputs before submitting
+  competitions.forEach(comp => {
+    const grid = document.getElementById(`teams-${comp.id}`);
+    if (grid) {
+      const inputs = grid.querySelectorAll("input");
+      inputs.forEach((inp, ti) => {
+        comp.teams[ti] = inp.value.trim() || comp.teams[ti];
+      });
+    }
+  });
+
+  const btn = document.getElementById("gen-btn");
+  const spinner = document.getElementById("gen-spinner");
+  const label = document.getElementById("gen-label");
+  btn.disabled = true;
+  spinner.style.display = "block";
+  label.textContent = "Generating...";
+
+  try {
+    const res = await fetch(`${backendUrl}/generate`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ competitions })
+    });
+
+    if (!res.ok) {
+      const err = await res.json();
+      throw new Error(err.error || `Server error ${res.status}`);
+    }
+
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "GAA_Fixtures.xlsx";
+    a.click();
+    URL.revokeObjectURL(url);
+
+    status.className = "status success";
+    status.textContent = "✓ Excel file downloaded successfully!";
+
+  } catch (err) {
+    status.className = "status error";
+    status.textContent = `Error: ${err.message}`;
+  } finally {
+    btn.disabled = false;
+    spinner.style.display = "none";
+    label.textContent = "⬇ Download Excel";
+  }
+}
+
+// Initialise with Football + Hurling
+addCompetition({ name: "Football", startDate: "2026-02-22",
+  teams: ["Football Team 1","Football Team 2","Football Team 3","Football Team 4","Football Team 5","Football Team 6"] });
+addCompetition({ name: "Hurling", startDate: "2026-03-08",
+  teams: ["Hurling Team 1","Hurling Team 2","Hurling Team 3","Hurling Team 4","Hurling Team 5","Hurling Team 6"] });
+</script>
+</body>
+</html>
